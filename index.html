@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRTREE</title>
+<meta name="description" content="Captions from your voice, on your own computer. Record or drop a recording, fix any word, style any word, line or caption, and export every caption with full transparency.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="room.css">
+</head>
+<body>
+<div class="room" id="room">
+ <div class="scene">
+
+  <!-- LEFT WALL · every caption -->
+  <aside class="wall l" id="wallL" aria-label="All captions (left wall)">
+   <span class="wallhint">Captions</span>
+   <div class="wallin">
+    <div class="walltitle"><h3>Captions</h3><span class="applies" id="capCount"></span></div>
+    <div class="findrow"><input id="findIn" placeholder="Find" aria-label="Find"><input id="replIn" placeholder="Replace with" aria-label="Replace with"><button class="pill" id="replGo" type="button">Replace all</button></div>
+    <div class="clist" id="clist"></div>
+   </div>
+  </aside>
+
+  <!-- BACK WALL · video, timeline, words -->
+  <main class="back" id="back">
+   <div class="top">
+    <div class="brand">SR<i>TREE</i></div>
+    <div class="status" id="status" role="status" aria-live="polite">Drop a recording to begin.</div>
+    <span class="badge" id="timingBadge" hidden></span>
+    <button class="pill" id="undoB" type="button" title="Undo (⌘Z)">Undo</button>
+    <button class="pill" id="redoB" type="button" title="Redo (⇧⌘Z)">Redo</button>
+   </div>
+   <div class="bar" id="bar" hidden><i id="barI"></i></div>
+
+   <div class="stagewrap"><div class="stage" id="stage">
+    <canvas class="ar" id="arBox" width="16" height="9" aria-hidden="true"></canvas>
+    <video id="vid" playsinline preload="auto" hidden></video>
+    <canvas id="view" aria-label="Caption preview: click a word to select it"></canvas>
+    <div class="drop" id="drop">
+     <h2>Drop a recording</h2>
+     <p>Voice memos, interviews, videos. Whisper listens on this computer after you stop, nothing is uploaded. Captions you already have (.srt, .vtt, .json) drop here too.</p>
+     <div class="row"><button class="pill blue" id="pickB" type="button">Choose a recording</button><button class="pill" id="recA" type="button">● Record voice</button><button class="pill" id="recV" type="button">● Record video</button><button class="pill" id="subsB" type="button">Open captions</button></div>
+    </div>
+   </div></div>
+   <input id="fileIn" type="file" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.flac,.ogg,.opus,.mp4,.mov,.webm,.m4v,.caf,.aif,.aiff" hidden>
+   <input id="subsIn" type="file" accept=".srt,.vtt,.txt,.json,text/plain,application/json" hidden>
+
+   <div class="transport">
+    <button class="pill blue" id="play" type="button">Play</button>
+    <button class="pill" id="prevC" type="button" title="Previous caption">‹ Caption</button>
+    <button class="pill" id="nextC" type="button" title="Next caption">Caption ›</button>
+    <span class="tc" id="tc">0:00.0 / 0:00</span>
+    <span style="flex:1"></span>
+    <button class="pill" id="goL" type="button">◧ Captions</button>
+    <button class="pill" id="goR" type="button">Settings ◨</button>
+   </div>
+   <canvas id="tl" aria-label="Timeline: click to jump"></canvas>
+
+   <section class="edit" id="edit" hidden aria-label="Edit the words of this caption">
+    <div class="capnav"><span class="note">caption</span><span class="capnum" id="capNum">1</span></div>
+    <div>
+     <div class="times">in <input id="tIn" aria-label="Start time"><button class="pill" id="inHere" type="button" title="Start at the playhead">[ here</button>
+      out <input id="tOut" aria-label="End time"><button class="pill" id="outHere" type="button" title="End at the playhead">here ]</button>
+      <button class="pill" id="nudgeM" type="button" title="This caption 0.1 s earlier">−0.1</button><button class="pill" id="nudgeP" type="button" title="This caption 0.1 s later">+0.1</button></div>
+     <div class="scope" id="scope"></div>
+     <div class="lines" id="lines"></div>
+     <div class="acts" id="acts">
+      <button class="pill" data-a="edit" type="button" title="Change the selected word (double-click a word works too)">✎ Edit</button>
+      <button class="pill" data-a="break" type="button" title="Start a new line at the selected word">↵ New line</button>
+      <button class="pill" data-a="split" type="button" title="Make a new caption starting at the selected word">✂ Split</button>
+      <button class="pill" data-a="join" type="button" title="Join with the next caption">⤓ Join next</button>
+      <button class="pill" data-a="del" type="button" title="Delete the selected words">✕ Delete</button>
+      <span class="sep"></span>
+      <button class="pill" data-a="bold" type="button" title="Heavier">B</button>
+      <button class="pill" data-a="ital" type="button" title="Italic"><i>I</i></button>
+      <button class="pill" data-a="big" type="button" title="Bigger">A+</button>
+      <button class="pill" data-a="small" type="button" title="Smaller">A−</button>
+      <button class="pill" data-a="upper" type="button" title="Capitals">AA</button>
+      <input type="color" id="quickColor" value="#ffd23f" title="Colour the selection">
+      <button class="pill" data-a="hide" type="button" title="Hide on screen (stays in the .srt)">◌ Hide</button>
+      <button class="pill" data-a="clear" type="button" title="Remove styles at this scope">⟲ Clear style</button>
+     </div>
+    </div>
+   </section>
+  </main>
+
+  <!-- RIGHT WALL · settings as orbs -->
+  <aside class="wall r" id="wallR" aria-label="Settings (right wall)">
+   <span class="wallhint">Settings</span>
+   <div class="wallin" id="wallRin"></div>
+  </aside>
+ </div>
+</div>
+<button class="homebtn" id="home" type="button">⟲ Back to the wall</button>
+<script type="module" src="app.js"></script>
+</body>
+</html>
